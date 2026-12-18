@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: tremor
+      POSTGRES_USER: tremor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U tremor -d tremor']
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  api:
+    build:
+      context: .
+    environment:
+      DATABASE_URL: postgresql://tremor:${POSTGRES_PASSWORD}@db:5432/tremor
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports: ['127.0.0.1:8000:8000']
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

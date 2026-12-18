@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';import {distance,histogram,geojson,csv} from './advanced';import type {Quake} from './data';
+const q:Quake={id:'test',lat:0,lon:179,mag:5,depth:60,time:0,updated:0,place:'=1+1',url:'https://earthquake.usgs.gov/'};
+describe('GIS and export',()=>{it('handles antimeridian',()=>expect(distance({lat:0,lon:-179,radius:500},q)).toBeCloseTo(222.39,1));it('uses longitude latitude GeoJSON ordering',()=>expect(geojson([q]).features[0].geometry.coordinates).toEqual([179,0,60]));it('bins depth',()=>expect(histogram([q],'depth')).toEqual([{label:'50–100',count:1}]));it('escapes spreadsheet formulas',()=>expect(csv([q])).toContain("'=1+1"));});

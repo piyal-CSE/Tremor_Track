@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - tremor-data:/data
+    environment:
+      CORS_ORIGINS: ${PUBLIC_ORIGIN:?Set PUBLIC_ORIGIN to your HTTPS URL}
+    expose: ['8000']
+    command: ['uvicorn','backend.main:app','--host','0.0.0.0','--port','8000','--limit-concurrency','50','--forwarded-allow-ips','172.29.48.2']
+    networks: [private]
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN to your DNS name}
+    ports: ['80:80','443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [app]
+    networks:
+      private:
+        ipv4_address: 172.29.48.2
+volumes:
+  tremor-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  private:
+    ipam:
+      config:
+        - subnet: 172.29.48.0/24
